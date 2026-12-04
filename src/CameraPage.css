@@ -555,6 +555,38 @@
 
 /* ---- countdown + flash (over the camera) ---- */
 
+/* hand shutter hint, sits at the bottom of the camera window */
+.palm-hud {
+  position: absolute;
+  left: calc(var(--win-l) + var(--win-w) / 2);
+  top: calc(var(--win-t) + var(--win-h) - 12px);
+  transform: translate(-50%, -100%);
+  z-index: 20;
+  pointer-events: none;
+
+  min-width: 150px;
+  padding: 6px 12px 8px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: rgba(20, 28, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.palm-hud i {
+  display: block;
+  height: 3px;
+  margin-top: 5px;
+  border-radius: 2px;
+  background: #00ffef;
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+}
+
 .countdown-wrapper {
   position: absolute;
 

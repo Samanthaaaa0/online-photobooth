@@ -52,3 +52,64 @@ export class GestureTracker {
     return { pose, frames: this.frames, indexTip: hand[8] };
   }
 }
+
+// ---------------------------------------------------------------------------------------
+// HAND SHUTTER (camera page): an OPEN PALM held for about a second starts the photo session.
+// This is separate from the drawing gesture above: CAM LAB still only knows POINT.
+// To avoid accidental starts it needs all five fingers clearly out AND a steady hold, and
+// the palm has to leave the picture before it can fire again.
+// ---------------------------------------------------------------------------------------
+
+/** all five fingers stretched out (thumb included) */
+export function isOpenPalm(hand: LM[], vw: number, vh: number): boolean {
+  const dist = (p: LM, q: LM) => Math.hypot((p.x - q.x) * vw, (p.y - q.y) * vh);
+  const wrist = hand[0];
+  const reach = (tip: number, pip: number) =>
+    dist(hand[tip], wrist) / (dist(hand[pip], wrist) || 1);
+
+  const fingersOut =
+    reach(8, 6) > 1.25 && reach(12, 10) > 1.25 && reach(16, 14) > 1.2 && reach(20, 18) > 1.15;
+
+  // thumb: its tip is well away from the base of the index finger (relative to palm width)
+  const palmWidth = dist(hand[5], hand[17]) || 1;
+  const thumbOut = dist(hand[4], hand[5]) > palmWidth * 0.55;
+
+  return fingersOut && thumbOut;
+}
+
+export class PalmHold {
+  private since: number | null = null;
+  private lastSeen = 0;
+  private armed = true;
+
+  reset() {
+    this.since = null;
+    this.armed = true;
+  }
+
+  /**
+   * call with every detection result. progress runs 0..1 while the palm is held;
+   * fired is true exactly once, when the hold completes.
+   */
+  update(palm: boolean, now: number, holdMs = 1100): { progress: number; fired: boolean } {
+    if (palm) this.lastSeen = now;
+
+    // one or two missed frames must not reset the hold
+    const present = palm || (this.since !== null && now - this.lastSeen < 280);
+    if (!present) {
+      this.since = null;
+      this.armed = true; // palm left: ready for next time
+      return { progress: 0, fired: false };
+    }
+    if (!this.armed) return { progress: 0, fired: false };
+
+    if (this.since === null) this.since = now;
+    const progress = Math.min(1, (now - this.since) / holdMs);
+    if (progress >= 1) {
+      this.armed = false;
+      this.since = null;
+      return { progress: 1, fired: true };
+    }
+    return { progress, fired: false };
+  }
+}

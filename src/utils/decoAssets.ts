@@ -147,13 +147,14 @@ export const fontCss = (f: FontChoice) => `"${f.family}", "Deco TikTok Sans", sa
 // ---------------------------------------------------------------------
 
 export const TEXT_PRESETS = [
-  "2000",
-  "<33",
+  "bestie",
+  "y2k",
   "xoxo",
-  "hmmmmm",
-  "baddie",
-  "67",
-  "cvnt",
+  "cutie",
+  "2003",
+  "photobooth",
+  "angel",
+  "only u",
 ];
 
 const textCache = new Map<string, Art>();

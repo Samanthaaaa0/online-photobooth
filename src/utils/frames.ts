@@ -60,3 +60,32 @@ export const frames6: Frame[] = build(
     import: "default",
   }) as Record<string, string>
 );
+
+// ---------------------------------------------------------------------------------------
+// frames drawn in the browser: the extra built-ins + frames people designed ("my frames")
+// ---------------------------------------------------------------------------------------
+import { BUILTIN_SPECS, frameDataUrl } from "./frameGen";
+import type { FrameLayout, FrameSpec } from "./frameGen";
+import { loadCustomFrames } from "./customFrames";
+import { ensureFonts } from "./decoAssets";
+
+export const MY_PREFIX = "my-";
+
+const toFrame = (layout: FrameLayout, spec: FrameSpec, prefix = ""): Frame => ({
+  id: spec.id,
+  name: prefix + spec.name.toUpperCase(),
+  image: frameDataUrl(layout, spec, 3),
+});
+
+/** my frames first, then the files from the folder, then the generated built-ins */
+export async function buildAllFrames(layout: FrameLayout): Promise<Frame[]> {
+  try {
+    await ensureFonts();
+  } catch {
+    /* fonts are optional for the art: text just falls back */
+  }
+  const files = (layout === "6" ? frames6 : frames4).filter((f) => f.id !== "none");
+  const mine = loadCustomFrames().map((s) => toFrame(layout, s, "★ "));
+  const built = BUILTIN_SPECS.map((s) => toFrame(layout, s));
+  return [...mine, ...files, ...built];
+}

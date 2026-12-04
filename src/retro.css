@@ -1,0 +1,83 @@
+/* =========================================================================
+   retro.css (loaded LAST, overrides the page styles)
+   2000s desktop look: flat grey, hard edges, bevelled buttons, ONE accent for the main action.
+   No gradients, no animation.
+   ========================================================================= */
+
+:root { --y2k-ink: #272727; --y2k-face: #d4d4d4; --y2k-hi: #fff; --y2k-lo: #7a7a7a; --y2k-accent: #ff1694; }
+
+/* ---- every main button: bigger, flat grey, square, bevelled ---- */
+.next-button, .editor-next-button, .ps-continue, .camera-start-button, .playground-button, .retake-selected-button,
+.editor-back-button, .ps-back, .ps-clear, .deco-back-button, .deco-history button {
+  font-family: inherit !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+  color: var(--y2k-ink) !important;
+  background: var(--y2k-face) !important;
+  border: 2px solid var(--y2k-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: inset 2px 2px 0 var(--y2k-hi), inset -2px -2px 0 var(--y2k-lo) !important;
+  transition: none !important;
+}
+.next-button, .editor-next-button, .ps-continue { min-height: 52px !important; padding: 0 30px !important; font-size: 15px !important; background: var(--y2k-ink) !important; color: #fff !important; box-shadow: inset 1px 1px 0 #666, inset -1px -1px 0 #000 !important; }
+.editor-back-button, .ps-back, .ps-clear, .deco-back-button, .playground-button, .retake-selected-button { min-height: 44px !important; padding: 0 20px !important; font-size: 13px !important; }
+.deco-footer .deco-history button { min-height: 44px; padding: 0 16px; font-size: 13px; }
+.editor-next-button, .editor-back-button { min-height: 44px !important; padding: 0 22px !important; font-size: 14px !important; }
+.next-button:hover, .editor-next-button:hover, .ps-continue:hover:not(:disabled) { background: #444 !important; filter: none !important; transform: none !important; }
+.editor-back-button:hover, .ps-back:hover, .ps-clear:hover:not(:disabled), .deco-back-button:hover, .playground-button:hover, .retake-selected-button:hover:not(:disabled), .deco-history button:hover:not(:disabled) { background: #e4e4e4 !important; transform: none !important; filter: none !important; }
+.next-button:active, .editor-next-button:active, .ps-continue:active, .editor-back-button:active, .ps-back:active, .deco-back-button:active, .deco-history button:active {
+  box-shadow: inset 2px 2px 0 var(--y2k-lo), inset -2px -2px 0 var(--y2k-hi) !important; transform: none !important;
+}
+.ps-continue:disabled, .deco-history button:disabled { opacity: 0.45; }
+
+.ps-footer { height: 76px !important; }
+.deco-footer { height: 84px !important; overflow: visible; padding-right: 30px !important; }
+.deco-footer button { font-size: 13px; }
+
+/* ---- SAVE: a big round button, solid accent, clearly not a "next" arrow ---- */
+.deco-footer .deco-save-button {
+  align-self: start;
+  justify-self: end;
+  width: 92px;
+  height: 92px;
+  margin-top: -34px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #fff;
+  background: var(--y2k-accent);
+  border: 4px solid var(--y2k-ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--y2k-face), 0 0 0 6px var(--y2k-ink);
+  animation: none;
+}
+.deco-save-button .dsb-icon { font-size: 32px; line-height: 1; }
+.deco-save-button .dsb-text { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; }
+.deco-footer .deco-save-button:hover:not(:disabled) { background: #ff3aa6; transform: none; }
+.deco-footer .deco-save-button:active:not(:disabled) { box-shadow: 0 0 0 4px var(--y2k-lo), 0 0 0 6px var(--y2k-ink); }
+.deco-footer .deco-save-button:disabled { background: #999; }
+
+/* ---- back to home chip on the first screen ---- */
+.back-chip {
+  position: fixed; top: 14px; left: 14px; z-index: 900; min-height: 44px; padding: 0 20px;
+  font-family: inherit; font-weight: 800; font-size: 13px; letter-spacing: 0.1em; color: var(--y2k-ink);
+  background: var(--y2k-face); border: 2px solid var(--y2k-ink); border-radius: 0;
+  box-shadow: inset 2px 2px 0 var(--y2k-hi), inset -2px -2px 0 var(--y2k-lo); cursor: pointer;
+}
+.back-chip:hover { background: #e4e4e4; }
+
+.deco-toast { bottom: 108px; }
+
+@media (max-width: 760px) {
+  .deco-footer { height: 76px !important; padding: 0 8px; padding-right: 26px !important; }
+  .deco-footer .deco-save-button { width: 76px; height: 76px; margin-top: -26px; }
+  .deco-save-button .dsb-icon { font-size: 26px; }
+  .deco-save-button .dsb-text { font-size: 13px; }
+  .deco-footer .deco-history button { padding: 0 8px; font-size: 11px; min-height: 40px; }
+  .deco-back-button { padding: 0 10px !important; }
+  .next-button, .editor-next-button, .ps-continue { padding: 0 18px !important; min-height: 48px !important; font-size: 13px !important; }
+  .back-chip { top: 8px; left: 8px; min-height: 40px; padding: 0 14px; }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "PHOTOBOOTH.EXE",
+  "short_name": "Photobooth",
+  "description": "A Y2K online photobooth. Take a photo strip, add filters, frames, stickers and text.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#cfe9ee",
+  "theme_color": "#cfe9ee",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

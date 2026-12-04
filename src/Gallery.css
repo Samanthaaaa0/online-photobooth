@@ -1,0 +1,175 @@
+/* MY STRIPS: same sky backdrop and silver chrome as the other pages */
+
+.gal-topbar,
+.gal-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #d8d8dc 45%, #a9a9ae 100%);
+}
+
+.gal-topbar {
+  top: 0;
+  height: 40px;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #201f23;
+  border-bottom: 2px solid #7d8288;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+.gal-footer {
+  bottom: 0;
+  height: 54px;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 2px solid #7d8288;
+}
+
+.gal-page {
+  position: fixed;
+  inset: 40px 0 54px 0;
+  overflow-y: auto;
+  padding: 18px 16px 24px;
+  box-sizing: border-box;
+  color: #1f2328;
+  background-color: #cfe9ee;
+  background-image: linear-gradient(rgba(232, 246, 250, 0.5), rgba(232, 246, 250, 0.5)), url("./assets/windowbg.png");
+  background-size: cover;
+  background-position: center;
+}
+
+.gal-note {
+  margin: 0 auto 14px;
+  max-width: 900px;
+  text-align: center;
+  font-size: 11px;
+  color: #3e464d;
+}
+
+.gal-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 190px));
+  justify-content: center;
+  gap: 16px;
+}
+
+.gal-card {
+  margin: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(222, 225, 230, 0.95));
+  border: 2px solid #8b9097;
+  border-radius: 6px;
+  box-shadow: 3px 4px 0 rgba(60, 70, 80, 0.18);
+}
+
+.gal-thumb {
+  background: #dfe3e8;
+  border: 1px solid #b3b7bd;
+  padding: 6px;
+}
+.gal-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+  object-fit: contain;
+}
+
+.gal-card figcaption {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: #5c636b;
+}
+
+.gal-actions { display: flex; gap: 6px; }
+.gal-actions .gal-btn { flex: 1; padding: 7px 4px; font-size: 9px; }
+
+.gal-btn {
+  box-sizing: border-box;
+  display: inline-block;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-decoration: none;
+  color: #201f23;
+  background: linear-gradient(180deg, #fff, #cfd2d8);
+  border: 2px solid #7d8288;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 rgba(60, 70, 80, 0.22);
+  cursor: pointer;
+}
+.gal-btn:hover { background: linear-gradient(180deg, #fff, #bff7f1); border-color: #00a79b; }
+.gal-primary { background: linear-gradient(180deg, #7ffff5, #00ffef); border-color: #00a79b; color: #05201d; }
+.gal-danger:hover { background: linear-gradient(180deg, #fff, #ffc2de); border-color: #ff1694; }
+
+.gal-empty {
+  max-width: 360px;
+  margin: 12vh auto 0;
+  padding: 26px 20px;
+  text-align: center;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(222, 225, 230, 0.95));
+  border: 2px solid #8b9097;
+  border-radius: 6px;
+  box-shadow: 4px 5px 0 rgba(60, 70, 80, 0.18);
+}
+.gal-empty-title { font-size: 16px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 8px; color: #ff1694; }
+.gal-empty p { margin: 0 0 16px; font-size: 12px; line-height: 1.5; }
+
+/* the buttons on the start screen: MY STRIPS + INSTALL APP sit together in one row on the
+   left, FEEDBACK is on the right, all the same height and on the same line */
+.home-left {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 900;
+  display: flex;
+  gap: 8px;
+}
+
+.gallery-launcher {
+  height: 32px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: #201f23;
+  background: linear-gradient(180deg, #fff, #cfd2d8);
+  border: 2px solid #7d8288;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 rgba(60, 70, 80, 0.25);
+  cursor: pointer;
+}
+.gallery-launcher:hover { background: linear-gradient(180deg, #fff, #bff7f1); border-color: #00a79b; }
+
+@media (max-width: 600px) {
+  .home-left { top: auto; bottom: 14px; left: 14px; }
+}
+
+/* very small phones: tighter buttons so MY STRIPS, INSTALL and FEEDBACK still fit on one line */
+@media (max-width: 430px) {
+  .home-left { left: 10px; bottom: 12px; gap: 6px; }
+  .gallery-launcher { padding: 0 8px; font-size: 10px; letter-spacing: 0.04em; }
+}

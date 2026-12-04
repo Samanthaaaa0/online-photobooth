@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import * as htmlToImage from 'html-to-image';
 
 import "../Editor.css";
-import { filterList } from "../filters/presets";
+import { filterList, filters } from "../filters/presets";
 import type { FilterName } from "../filters/presets";
 import { filterImage } from "../utils/applyFilter";
-import { frames4, frames6 } from "../utils/frames";
+import { frames4, frames6, buildAllFrames } from "../utils/frames";
+import type { Frame } from "../utils/frames";
 
 
 
@@ -19,12 +20,8 @@ type EditorProps = {
   layout: LayoutType | null;
   onBack: () => void;
   onContinue: (image: string) => void;
-};
-
-type Frame = {
-  id: string;
-  name: string;
-  image: string;
+  /** open on this frame (e.g. the one just designed) */
+  initialFrameId?: string | null;
 };
 
 function Editor({
@@ -32,6 +29,7 @@ function Editor({
   layout,
   onBack,
   onContinue,
+  initialFrameId = null,
 }: EditorProps) {
 
     const printRef = useRef<HTMLDivElement>(null);
@@ -79,9 +77,23 @@ function Editor({
     }, [PRINT.w, PRINT.h]);
 
     // each layout has its own frame art (different size and window positions)
-    const frames = layout === "6-cuts" ? frames6 : frames4;
+    // starts with the frame files, then the generated + "my frames" are added when they are drawn
+    const baseFrames = layout === "6-cuts" ? frames6 : frames4;
+    const [allFrames, setAllFrames] = useState<Frame[] | null>(null);
+    const frames = allFrames ?? baseFrames;
+    const framesRef = useRef(frames);
+    framesRef.current = frames;
 
     const [filter, setFilter] = useState<FilterName>("normal");
+    // extras that sit on top of any look: null = "let the look decide" (e.g. DISPOSABLE has a date)
+    const [stampChoice, setStampChoice] = useState<boolean | null>(null);
+    const [mirror, setMirror] = useState(false);
+    const stampOn = stampChoice ?? filters[filter].dateStamp;
+    const stripDate = (() => {
+        const d = new Date();
+        const p = (n: number) => String(n).padStart(2, "0");
+        return `'${p(d.getFullYear() % 100)} ${p(d.getMonth() + 1)} ${p(d.getDate())}`;
+    })();
     const [filteredPhotos, setFilteredPhotos] = useState<string[]>(photos);
 
     // small live previews of every look, made from your first photo
@@ -111,6 +123,26 @@ function Editor({
 
     // frame 
     const [frameIndex, setFrameIndex] = useState(0);
+    const frameIndexRef = useRef(0);
+    frameIndexRef.current = frameIndex;
+
+    // draw the extra frames once; keep the same frame selected (or jump to the new design)
+    useEffect(() => {
+        let alive = true;
+        const lay = layout === "6-cuts" ? "6" : "4";
+        buildAllFrames(lay).then((list) => {
+            if (!alive || list.length === 0) return;
+            const currentId = framesRef.current[0] && framesRef.current[frameIndexRef.current]?.id;
+            const wanted = initialFrameId ?? currentId;
+            const at = list.findIndex((f) => f.id === wanted);
+            setAllFrames(list);
+            setFrameIndex(at >= 0 ? at : 0);
+        });
+        return () => {
+            alive = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [layout, initialFrameId]);
 
     const nextFrame = () => {
         setFrameIndex((current) => (current + 1) % frames.length);
@@ -134,7 +166,7 @@ function Editor({
             try {
             const result = await Promise.all(
                 photos.map((photo) =>
-                    filterImage(photo, filter)
+                    filterImage(photo, filter, undefined, { dateStamp: false, mirror })
                 )
             );
 
@@ -148,7 +180,7 @@ function Editor({
         };
 
         updatePhotos();
-        }, [photos, filter]);
+        }, [photos, filter, mirror]);
 
     // visible frames for carousel: previous, current, next
     const visibleFrames = [-1, 0, 1].map((offset) => {
@@ -244,6 +276,32 @@ function Editor({
                             </button>
                         ))}
                     </div>
+
+                </section>
+
+                {/* EXTRAS */}
+
+                <section className="control-group">
+
+                    <div className="control-title">
+                        EXTRAS
+                    </div>
+
+                    <button
+                        className={`editor-option ${stampOn ? "active" : ""}`}
+                        onClick={() => setStampChoice(!stampOn)}
+                        aria-pressed={stampOn}
+                    >
+                        DATE STAMP · {stampOn ? "ON" : "OFF"}
+                    </button>
+
+                    <button
+                        className={`editor-option ${mirror ? "active" : ""}`}
+                        onClick={() => setMirror(!mirror)}
+                        aria-pressed={mirror}
+                    >
+                        FLIP PHOTOS · {mirror ? "ON" : "OFF"}
+                    </button>
 
                 </section>
 
@@ -362,6 +420,13 @@ function Editor({
                                                     className="frame-overlay"
                                                     alt=""
                                                 />
+
+                                                {/* one date for the whole strip, bottom right (not on every photo) */}
+                                                {stampOn && (
+                                                    <div className="strip-date">
+                                                        {stripDate}
+                                                    </div>
+                                                )}
 
                                             </div>
                                           </div>

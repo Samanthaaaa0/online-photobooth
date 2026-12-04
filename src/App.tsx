@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import CameraSetup from "./pages/CameraSetup";
 import LayoutSelection from "./pages/LayoutSelection";
@@ -6,14 +6,22 @@ import CameraPage from "./pages/CameraPage";
 import PhotoSelection from "./pages/PhotoSelection";
 import Editor from "./pages/Editor";
 import Deco from "./pages/Deco";
+import Feedback from "./components/Feedback";
+import Gallery from "./pages/Gallery";
+import Home from "./pages/Home";
+import FrameDesigner from "./pages/FrameDesigner";
+import { onInstallAvailable, promptInstall } from "./pwa";
 
 type Page =
+  | "home"
+  | "designer"
   | "intro"
   | "layout"
   | "camera"
   | "photo-selection"
   | "editor"
-  | "deco";
+  | "deco"
+  | "gallery";
 
 type LayoutType =
   | "4-cuts"
@@ -22,7 +30,14 @@ type LayoutType =
 
 function App() {
 
-  const [page, setPage] = useState<Page>("intro");
+  const [page, setPage] = useState<Page>("home");
+
+  // the browser says whether the app can be installed (Chrome / Edge / Android)
+  const [canInstall, setCanInstall] = useState(false);
+  useEffect(() => onInstallAvailable(setCanInstall), []);
+
+  // a frame just designed: the Editor opens on it
+  const [startFrameId, setStartFrameId] = useState<string | null>(null);
 
   const [layout, setLayout] = useState<LayoutType | null>(null);
 
@@ -35,6 +50,39 @@ function App() {
 
   return (
     <>
+
+      {page === "home" && (
+        <Home
+          onTakePhotos={() => {
+            setStartFrameId(null);
+            setPage("intro");
+          }}
+          onDesignFrames={() => setPage("designer")}
+          onGallery={() => setPage("gallery")}
+          canInstall={canInstall}
+          onInstall={() => promptInstall()}
+        />
+      )}
+
+      {page === "designer" && (
+        <FrameDesigner
+          onBack={() => setPage("home")}
+          onUse={(id) => {
+            setStartFrameId(id);
+            setPage("intro");
+          }}
+        />
+      )}
+
+      {page === "gallery" && (
+        <Gallery onBack={() => setPage("home")} onStart={() => setPage("intro")} />
+      )}
+
+      {page === "intro" && (
+        <button className="back-chip" onClick={() => setPage("home")}>
+          ◀ HOME
+        </button>
+      )}
 
       {page === "intro" && (
         <CameraSetup
@@ -82,6 +130,7 @@ function App() {
         <Editor
             photos={selectedPhotos}
             layout={layout}
+            initialFrameId={startFrameId}
             onBack={() => {
                 setPage("photo-selection");
             }}
@@ -100,6 +149,8 @@ function App() {
             }}
         />
     )}
+
+      <Feedback showLauncher={false} />
 
     </>
   );

@@ -14,7 +14,10 @@ export type FilterName =
   | "polaroid"
   | "disposable"
   | "y2kFlash"
-  | "coolChrome";
+  | "coolChrome"
+  | "retroFilm"
+  | "pinkLeak"
+  | "sunLeak";
 
 type RGB = [number, number, number];
 
@@ -219,6 +222,71 @@ export const filters: Record<FilterName, FilterSettings> = {
     aberration: 0.8,
     grain: 10,
   },
+
+  // 35mm film: warm, faded, heavy grain, a little red halation and a soft leak on the left edge
+  retroFilm: {
+    ...base,
+    exposure: 6,
+    contrast: 20,
+    highlights: -10,
+    saturation: -6,
+    vibrance: 10,
+    temperature: 14,
+    tint: 3,
+    fadeBlack: 22,
+    fadeWhite: 6,
+    shadowTint: [20, 70, 90],
+    shadowAmount: 0.4,
+    highlightTint: [255, 205, 140],
+    highlightAmount: 0.4,
+    bloom: 0.26,
+    bloomColor: [255, 195, 165],
+    vignette: 0.38,
+    leak: 0.35,
+    leakColor: [255, 110, 60],
+    leakSide: "left",
+    grain: 34,
+  },
+
+  // dreamy: bright, a little pink, with a hot-pink light leak pouring in from the top
+  pinkLeak: {
+    ...base,
+    exposure: 14,
+    contrast: 6,
+    saturation: 8,
+    vibrance: 14,
+    temperature: -4,
+    tint: 8,
+    fadeBlack: 16,
+    highlightTint: [255, 190, 225],
+    highlightAmount: 0.35,
+    bloom: 0.34,
+    bloomColor: [255, 215, 240],
+    vignette: 0.18,
+    leak: 1.0,
+    leakColor: [255, 70, 170],
+    leakSide: "top",
+    grain: 12,
+  },
+
+  // golden hour: warm and glowing, with an amber leak on the left edge
+  sunLeak: {
+    ...base,
+    exposure: 12,
+    contrast: 14,
+    saturation: 12,
+    temperature: 16,
+    fadeBlack: 12,
+    highlightTint: [255, 225, 150],
+    highlightAmount: 0.4,
+    bloom: 0.3,
+    bloomColor: [255, 225, 180],
+    vignette: 0.26,
+    leak: 1.0,
+    leakColor: [255, 170, 40],
+    leakSide: "left",
+    grain: 16,
+  },
 };
 
 /** order + names shown in the Editor */
@@ -230,4 +298,7 @@ export const filterList: { id: FilterName; label: string }[] = [
   { id: "disposable", label: "DISPOSABLE" },
   { id: "y2kFlash", label: "Y2K FLASH" },
   { id: "coolChrome", label: "COOL CHROME" },
+  { id: "retroFilm", label: "RETRO FILM" },
+  { id: "pinkLeak", label: "PINK LEAK" },
+  { id: "sunLeak", label: "SUN LEAK" },
 ];

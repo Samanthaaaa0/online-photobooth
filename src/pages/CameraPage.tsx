@@ -5,7 +5,8 @@ import startbutton from "../assets/Startbutton.png";
 import "../CameraPage.css";
 import FogPlayground from "./FogPlayground";
 import { FogEngine } from "./fogEngine";
-import { loadHandTracker } from "../utils/handTracker";
+import { getHandTracker, loadHandTracker } from "../utils/handTracker";
+import { isOpenPalm, PalmHold } from "./handGestures";
 import { PHOTOS_PER_SESSION } from "../utils/session";
 import type { LayoutType } from "../utils/session";
 import {
@@ -31,6 +32,11 @@ function CameraPage({ onComplete }: CameraPageProps) {
   // ---- settings ----
   const [timer, setTimer] = useState(0);
   const [vibe, setVibe] = useState("sky");
+
+  // ---- hand shutter: hold an open palm to start the session (opt-in, loads the hand model) ----
+  const [handShutter, setHandShutter] = useState(false);
+  const [trackerState, setTrackerState] = useState<"loading" | "ready" | "error">("loading");
+  const [palmProgress, setPalmProgress] = useState(0);
 
   // ---- the session ----
   const [photos, setPhotos] = useState<string[]>([]);
@@ -239,12 +245,20 @@ function CameraPage({ onComplete }: CameraPageProps) {
     return photo;
   };
 
-  const startPhotoSession = async () => {
+  // `lead` = extra "get ready" seconds before the first photo (used by the hand shutter so
+  // the raised palm is out of the picture)
+  const startPhotoSession = async (lead = 0) => {
     if (isTakingPhotos) return;
 
     setIsTakingPhotos(true);
     setPhotos([]);
     setSessionComplete(false);
+
+    for (let c = lead; c >= 1; c--) {
+      setCountdown(c);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    setCountdown(null);
 
     const newPhotos: string[] = [];
 
@@ -273,6 +287,73 @@ function CameraPage({ onComplete }: CameraPageProps) {
 
     setIsTakingPhotos(false);
   };
+
+  // ===================================================================
+  // HAND SHUTTER: watches the camera for a held open palm, only while the page is idle
+  // ===================================================================
+
+  const startRef = useRef(startPhotoSession);
+  startRef.current = startPhotoSession;
+
+  const idle = cameraStarted && !isTakingPhotos && !sessionComplete && selectedPhoto === null && !playgroundOpen;
+
+  useEffect(() => {
+    if (!handShutter) {
+      setPalmProgress(0);
+      return;
+    }
+    let cancelled = false;
+    setTrackerState("loading");
+    loadHandTracker()
+      .then(() => !cancelled && setTrackerState("ready"))
+      .catch(() => !cancelled && setTrackerState("error"));
+    return () => {
+      cancelled = true;
+    };
+  }, [handShutter]);
+
+  useEffect(() => {
+    if (!handShutter || trackerState !== "ready" || !idle) {
+      setPalmProgress(0);
+      return;
+    }
+
+    const hold = new PalmHold();
+    let raf = 0;
+    let lastRun = 0;
+    let lastStamp = 0;
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const now = performance.now();
+      if (now - lastRun < 70) return; // ~14 checks a second is plenty
+      lastRun = now;
+
+      const video = videoRef.current;
+      const model = getHandTracker();
+      if (!video || !model || video.videoWidth === 0 || now <= lastStamp) return;
+      lastStamp = now;
+
+      let palm = false;
+      try {
+        const res = model.detectForVideo(video, now);
+        const hand = res.landmarks[0];
+        palm = !!hand && isOpenPalm(hand, video.videoWidth, video.videoHeight);
+      } catch {
+        return;
+      }
+
+      const { progress, fired } = hold.update(palm, now);
+      setPalmProgress((prev) => (Math.abs(prev - progress) > 0.03 || progress === 0 ? progress : prev));
+      if (fired) {
+        setPalmProgress(0);
+        startRef.current(3);
+      }
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [handShutter, trackerState, idle]);
 
   const finishCamera = () => {
     stopCamera();
@@ -345,6 +426,30 @@ function CameraPage({ onComplete }: CameraPageProps) {
               </div>
             </div>
 
+            <div className="settings-section">
+              <div className="settings-label">HAND SHUTTER</div>
+
+              <button
+                className={`effect-toggle shutter-toggle ${handShutter ? "on" : ""}`}
+                onClick={() => setHandShutter(!handShutter)}
+                onPointerEnter={warmUpTracker}
+                aria-pressed={handShutter}
+                disabled={isTakingPhotos}
+              >
+                <span>✋ OPEN PALM</span>
+                <b>{handShutter ? "ON" : "OFF"}</b>
+              </button>
+              <p className="settings-note">
+                {!handShutter
+                  ? "Start hands-free: hold up an open palm."
+                  : trackerState === "loading"
+                    ? "Loading hand tracking…"
+                    : trackerState === "error"
+                      ? "Could not load hand tracking. Check your connection."
+                      : "Hold an open hand up for a second. Photos start after a 3 second get-ready."}
+              </p>
+            </div>
+
             <div className="settings-section settings-lab">
               <div className="settings-label">EFFECTS</div>
 
@@ -402,6 +507,13 @@ function CameraPage({ onComplete }: CameraPageProps) {
               }}
             />
 
+            {handShutter && trackerState === "ready" && idle && (
+              <div className="palm-hud" aria-live="polite">
+                <span>{palmProgress > 0 ? "HOLD IT…" : "✋ HOLD PALM TO START"}</span>
+                <i style={{ transform: `scaleX(${palmProgress})` }} />
+              </div>
+            )}
+
             {countdown !== null && (
               <div className="countdown-wrapper">
                 <div className="countdown-display">{countdown}</div>
@@ -427,7 +539,7 @@ function CameraPage({ onComplete }: CameraPageProps) {
               <button
                 className="camera-start-button"
                 disabled={!cameraStarted || isTakingPhotos}
-                onClick={startPhotoSession}
+                onClick={() => startPhotoSession()}
               >
                 <img src={startbutton} alt="Start" />
               </button>

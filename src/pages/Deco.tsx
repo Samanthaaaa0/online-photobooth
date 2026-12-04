@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import "../deco.css";
+import { saveStrip } from "../utils/gallery";
 import {
   DEFAULT_COLOUR,
   DEFAULT_FONT,
@@ -530,6 +531,12 @@ function Deco({ image, onBack }: DecoProps) {
       window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 
       setToast("✦ SAVED TO YOUR DEVICE");
+      window.dispatchEvent(new Event("photobooth:saved")); // lets the feedback popup ask (once)
+
+      // also keep a copy in MY STRIPS (this browser only). Failing here never matters.
+      saveStrip(blob).then((kept) => {
+        if (kept) setToast("✦ SAVED + ADDED TO MY STRIPS");
+      });
     } catch (err) {
       console.error("Save failed:", err);
       setToast("COULD NOT SAVE, TRY AGAIN");
@@ -814,8 +821,9 @@ function Deco({ image, onBack }: DecoProps) {
           </button>
         </div>
 
-        <button className="deco-save-button" onClick={save} disabled={saving}>
-          {saving ? "SAVING..." : "SAVE PNG ▶"}
+        <button className="deco-save-button" onClick={save} disabled={saving} aria-label="Save picture">
+          <span className="dsb-icon">{saving ? "…" : "⬇"}</span>
+          <span className="dsb-text">{saving ? "SAVING" : "SAVE"}</span>
         </button>
       </footer>
 

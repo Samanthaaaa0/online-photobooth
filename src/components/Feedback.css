@@ -1,0 +1,164 @@
+/* feedback popup: same silver-window look as the rest of the site */
+
+.fb-launcher {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 900;
+  height: 32px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #201f23;
+  background: linear-gradient(180deg, #fff, #cfd2d8);
+  border: 2px solid #7d8288;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 rgba(60, 70, 80, 0.25);
+  cursor: pointer;
+}
+.fb-launcher:hover { background: linear-gradient(180deg, #fff, #bff7f1); border-color: #00a79b; }
+
+.fb-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(30, 50, 60, 0.45);
+}
+
+.fb-window {
+  width: min(420px, 100%);
+  max-height: calc(100dvh - 28px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(145deg, #fff, #dfe1e6);
+  border: 2px solid #7d8288;
+  border-radius: 6px;
+  box-shadow: 5px 6px 0 rgba(60, 70, 80, 0.3), 0 18px 40px rgba(20, 40, 50, 0.35);
+  color: #1f2328;
+  outline: none;
+}
+
+.fb-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  background: linear-gradient(180deg, #fff 0%, #d8d8dc 45%, #a9a9ae 100%);
+  border-bottom: 2px solid #7d8288;
+}
+.fb-x {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+  color: #201f23;
+  background: linear-gradient(#fff, #cfd2d8);
+  border: 1px solid #7d8288;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.fb-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  overflow-y: auto;
+}
+.fb-lead { margin: 0 0 6px; font-size: 13px; line-height: 1.4; }
+.fb-label {
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #5c636b;
+}
+
+.fb-hearts { display: flex; gap: 6px; }
+.fb-heart {
+  padding: 0;
+  font-size: 30px;
+  line-height: 1;
+  color: #c4c8ce;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.fb-heart.on { color: #ff1694; }
+.fb-heart:hover { transform: scale(1.12); }
+
+.fb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fb-chip {
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  color: #1f2328;
+  background: #fff;
+  border: 1.5px solid #9aa0a8;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.fb-chip.on { background: #00ffef; border-color: #00a79b; font-weight: 700; }
+
+.fb-text,
+.fb-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font-family: inherit;
+  font-size: 16px; /* 16px stops iPhones zooming in when the box is tapped */
+  color: #1f2328;
+  background: #fff;
+  border: 1.5px solid #9aa0a8;
+  border-radius: 4px;
+  resize: vertical;
+}
+.fb-text:focus,
+.fb-input:focus { outline: 2px solid #00a79b; outline-offset: 1px; }
+
+.fb-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.fb-error { margin-top: 4px; font-size: 12px; color: #c0125f; }
+
+.fb-send {
+  margin-top: 10px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #05201d;
+  background: linear-gradient(180deg, #7ffff5, #00ffef);
+  border: 2px solid #00a79b;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.fb-send:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.fb-thanks { align-items: center; text-align: center; padding: 26px 18px; gap: 10px; }
+.fb-thanks-big { font-size: 20px; font-weight: 700; letter-spacing: 0.08em; color: #ff1694; }
+.fb-thanks p { margin: 0; font-size: 13px; }
+
+/* phones: the start screen title is at the top, so the corner buttons move to the bottom */
+@media (max-width: 600px) {
+  .fb-launcher { top: auto; bottom: 14px; right: 14px; }
+}
+
+@media (max-width: 430px) {
+  .fb-launcher { right: 10px; bottom: 12px; padding: 0 8px; font-size: 10px; letter-spacing: 0.04em; }
+}

@@ -333,8 +333,10 @@ function drawDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.font = `bold ${size}px "Courier New", Courier, monospace`;
   ctx.textAlign = "right";
   ctx.textBaseline = "alphabetic";
-  const x = w - size * 0.8;
-  const y = h - size * 0.7;
+  // kept well inside the edges: the strip frames crop each photo to fit their window, and a
+  // stamp tucked into the very corner would be cut off
+  const x = w * 0.88;
+  const y = h * 0.82;
 
   ctx.shadowColor = "rgba(255, 90, 0, 0.9)"; // glow
   ctx.shadowBlur = size * 0.35;
@@ -349,7 +351,18 @@ function drawDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number) {
 // =====================================================================
 // APPLY FILTER TO A CANVAS
 // =====================================================================
-export function applyFilter(canvas: HTMLCanvasElement, filterName: FilterName) {
+export interface FilterOptions {
+  /** true/false forces the orange date stamp on/off; undefined = whatever the look says */
+  dateStamp?: boolean;
+  /** flip the photo left <-> right (the camera preview is mirrored, this undoes it) */
+  mirror?: boolean;
+}
+
+export function applyFilter(
+  canvas: HTMLCanvasElement,
+  filterName: FilterName,
+  opts: FilterOptions = {}
+) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
@@ -359,7 +372,7 @@ export function applyFilter(canvas: HTMLCanvasElement, filterName: FilterName) {
   gradeImageData(imageData.data, canvas.width, canvas.height, settings);
   ctx.putImageData(imageData, 0, 0);
 
-  if (settings.dateStamp) drawDateStamp(ctx, canvas.width, canvas.height);
+  if (opts.dateStamp ?? settings.dateStamp) drawDateStamp(ctx, canvas.width, canvas.height);
 }
 
 // =====================================================================
@@ -369,14 +382,16 @@ export function applyFilter(canvas: HTMLCanvasElement, filterName: FilterName) {
 export function filterImage(
   imageUrl: string,
   filterName: FilterName,
-  maxWidth?: number
+  maxWidth?: number,
+  opts: FilterOptions = {}
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const image = new Image();
 
     image.onload = () => {
-      // NORMAL = don't touch the original (unless a small preview was asked for)
-      if (filterName === "normal" && !maxWidth) {
+      // NORMAL = don't touch the original (unless a small preview, a flip or a stamp was asked for)
+      const stamp = opts.dateStamp ?? filters[filterName].dateStamp;
+      if (filterName === "normal" && !maxWidth && !opts.mirror && !stamp) {
         resolve(imageUrl);
         return;
       }
@@ -394,8 +409,13 @@ export function filterImage(
         return;
       }
 
+      if (opts.mirror) {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
       ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-      if (filterName !== "normal") applyFilter(canvas, filterName);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (filterName !== "normal" || stamp) applyFilter(canvas, filterName, opts);
 
       resolve(canvas.toDataURL("image/jpeg", 0.92));
     };

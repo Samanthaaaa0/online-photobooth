@@ -1,0 +1,73 @@
+/* Frame designer: flat grey 2000s tool window. No gradients, no animation. */
+.fd { min-height: 100vh; box-sizing: border-box; padding: 14px 16px 24px; color: #272727; }
+.fd-top { max-width: 1100px; margin: 0 auto 10px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: #272727; color: #fff; padding: 6px 10px; border: 2px solid #272727; }
+.fd-top h1 { margin: 0; font-size: 15px; letter-spacing: 0.16em; text-align: center; }
+.fd-main { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(300px, 540px) 1fr; gap: 14px; align-items: start; }
+
+.fd-btn, .fd-toggle button, .fd-tabs button, .fd-chips button, .fd-stickers button {
+  font-family: inherit; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; color: #272727; background: #d4d4d4;
+  border: 2px solid #272727; border-radius: 0; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #7a7a7a; cursor: pointer;
+}
+.fd-btn { padding: 10px 16px; min-height: 40px; }
+.fd-btn:hover, .fd-toggle button:hover, .fd-chips button:hover, .fd-stickers button:hover { background: #e4e4e4; }
+.fd-btn:active { box-shadow: inset 2px 2px 0 #7a7a7a, inset -2px -2px 0 #fff; }
+.fd-top .fd-btn { justify-self: start; min-height: 30px; padding: 4px 12px; }
+.fd-big { font-size: 14px; padding: 13px 16px; min-height: 48px; }
+.fd-go { background: #ff1694; color: #fff; box-shadow: inset 1px 1px 0 #ff7cc4, inset -2px -2px 0 #b3006a; }
+.fd-go:hover { background: #ff3aa6; }
+.fd-danger { background: #d4d4d4; }
+
+.fd-preview, .fd-panel { background: #d4d4d4; border: 2px solid #272727; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #7a7a7a; padding: 12px; }
+.fd-preview { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.fd-toggle { display: flex; gap: 6px; }
+.fd-toggle button { padding: 8px 16px; }
+.fd-toggle button.on, .fd-chips button.on, .fd-tabs button.on { background: #272727; color: #fff; box-shadow: none; }
+
+/* the default "photo" is dark grey so the frame colours stand out */
+.fd-strip { position: relative; touch-action: none; background: #3b3b3b; border: 2px solid #272727; }
+.fd-canvas { position: absolute; inset: 0; display: block; pointer-events: none; }
+.fd-hit { position: absolute; transform: translate(-50%, -50%); cursor: grab; }
+.fd-hit.on, .fd-texthit.on { outline: 2px dashed #00ffef; outline-offset: 2px; }
+.fd-hit:active { cursor: grabbing; }
+.fd-texthit { position: absolute; left: 8%; width: 84%; padding: 0; background: transparent; border: 0; cursor: pointer; }
+.fd-hint { margin: 0; font-size: 12px; color: #444; text-align: center; line-height: 1.4; }
+
+.fd-panel { display: flex; flex-direction: column; gap: 12px; }
+.fd-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.fd-tabs button { padding: 10px 4px; font-size: 12px; }
+.fd-tabbody { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #f5f5f5; border: 2px solid #272727; box-shadow: inset 2px 2px 0 #7a7a7a; }
+.fd-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: #555; margin-top: 2px; }
+.fd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fd-chips button { padding: 7px 11px; font-size: 12px; }
+.fd-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.fd-swatch { width: 28px; height: 28px; border: 2px solid #272727; border-radius: 0; cursor: pointer; padding: 0; }
+.fd-swatch.on { outline: 2px solid #272727; outline-offset: 2px; }
+.fd-swatch-custom { position: relative; display: grid; place-items: center; background: #d4d4d4; font-weight: 700; overflow: hidden; }
+.fd-swatch-custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fd-more { border-top: 1px solid #aaa; padding-top: 8px; }
+.fd-more > summary { cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; margin-bottom: 8px; }
+.fd-more > * + * { margin-top: 10px; }
+.fd-range { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; }
+.fd-range input { width: 100%; accent-color: #272727; height: 24px; }
+.fd-check { display: flex !important; align-items: center; gap: 10px; font-weight: 700; font-size: 13px; letter-spacing: 0.1em; cursor: pointer; }
+.fd-check input { width: 20px; height: 20px; accent-color: #272727; }
+.fd-stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+.fd-stickers button { aspect-ratio: 1; padding: 4px; }
+.fd-stickers img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fd-selected { display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 1px solid #272727; background: #e8e8e8; }
+.fd-note { margin: 0; font-size: 13px; color: #444; line-height: 1.5; }
+.fd-field { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #555; }
+.fd-field input { font-family: inherit; font-size: 16px; padding: 9px 10px; color: #272727; background: #fff; border: 2px solid #272727; border-radius: 0; box-shadow: inset 2px 2px 0 #7a7a7a; }
+.fd-mine { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fd-mine li { display: flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid #272727; background: #fff; }
+.fd-mine li span { flex: 1; font-weight: 700; letter-spacing: 0.06em; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-mine .fd-btn { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+.fd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fd-actions .fd-go { grid-column: 1 / -1; font-size: 15px; padding: 15px; }
+.fd-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; padding: 10px 18px; font-weight: 700; letter-spacing: 0.08em; font-size: 13px; background: #272727; color: #fff; border: 2px solid #fff; }
+
+@media (max-width: 900px) {
+  .fd-main { grid-template-columns: 1fr; }
+  .fd-range { grid-template-columns: 100px 1fr; }
+  .fd-tabs button { font-size: 10px; }
+}
